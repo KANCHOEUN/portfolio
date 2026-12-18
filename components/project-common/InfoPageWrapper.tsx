@@ -8,7 +8,7 @@ export default function InfoPageWrapper({
   children,
 }: {
   title: string;
-  githubUrl: string;
+  githubUrl?: string;
   period: string;
   techStack: string[];
   children: React.ReactNode;
@@ -19,15 +19,17 @@ export default function InfoPageWrapper({
         <h1 className="text-2xl font-bold text-[var(--foreground)] mr-3">
           {title}
         </h1>
-        <a
-          href={githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[var(--foreground)] hover:text-[var(--blue)] transition-colors h-full"
-          title="GitHub Repository"
-        >
-          <Github size={20} className="bottom-0" />
-        </a>
+        {githubUrl && (
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[var(--foreground)] hover:text-[var(--blue)] transition-colors h-full"
+            title="GitHub Repository"
+          >
+            <Github size={20} className="bottom-0" />
+          </a>
+        )}
       </div>
       <div className="flex items-center my-2 px-1">
         <Calendar size={16} className="text-[var(--green)] mr-2" />

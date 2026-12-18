@@ -4,6 +4,25 @@ import { mockExternalContent, navigateFile } from "./helpers";
 test.beforeEach(async ({ page }) => {
   await mockExternalContent(page);
 });
+
+test("OkHub opens from the resume and sidebar without a private repository link", async ({
+  page,
+}) => {
+  await page.goto("/resume");
+  await page.getByRole("link", { name: /^OkHub:/ }).click();
+  await expect(page).toHaveURL(/file=intro5$/);
+  const panel = page.getByRole("tabpanel");
+  await expect(panel.getByRole("heading", { name: "OkHub" })).toBeVisible();
+  await expect(panel.getByTitle("GitHub Repository")).toHaveCount(0);
+  await navigateFile(page, "diagram5", "OkHub");
+  await expect(
+    panel.getByRole("heading", { name: "OkHub 설계 및 구현" }),
+  ).toBeVisible();
+  await expect(
+    panel.getByRole("button", { name: "검색과 본문 조회 사이의 버전 고정" }),
+  ).toBeVisible();
+});
+
 test("tabs select with arrow, Home and End; inactive, active and last close restore focus", async ({
   page,
 }) => {

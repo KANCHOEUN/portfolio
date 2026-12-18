@@ -1,4 +1,4 @@
-export type ProjectIcon = "pig" | "fish" | "leaf" | "bot";
+export type ProjectIcon = "pig" | "fish" | "leaf" | "bot" | "hub";
 
 export interface ProjectPage {
   id: string;
@@ -25,7 +25,7 @@ export interface ProjectMeta {
   name: string;
   period: string;
   techStack: string[];
-  githubUrl: string;
+  githubUrl?: string;
   icon: ProjectIcon;
   pages: ProjectPage[];
   relatedPosts: BlogPost[]; // 블로그 포스트를 직접 포함

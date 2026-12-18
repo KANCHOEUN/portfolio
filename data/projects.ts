@@ -2,6 +2,22 @@ import type { ProjectMeta } from "./types";
 
 export const projects: ProjectMeta[] = [
   {
+    id: "project5",
+    status: "ongoing",
+    summary: "GitHub 기반 팀 문서 협업 도구",
+    role: "데스크톱 앱 및 MCP 서버 개발",
+    slug: "okhub",
+    name: "OkHub",
+    period: "2026.07 ~ 현재 진행 중",
+    techStack: ["Tauri 2", "Rust", "React", "TypeScript", "GitHub API", "MCP"],
+    icon: "hub",
+    pages: [
+      { id: "intro5", name: "소개", type: "intro" },
+      { id: "diagram5", name: "설계 및 구현", type: "diagram" },
+    ],
+    relatedPosts: [],
+  },
+  {
     id: "project4",
     status: "ongoing",
     summary: "AI 기반 모의 면접 플랫폼",
