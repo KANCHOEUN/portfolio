@@ -1,4 +1,10 @@
+"use client";
+
 import { demoMedia } from "@/data/demo-media";
+import { createDemoPlayback } from "@/lib/demo-playback";
+
+const playback = createDemoPlayback();
+
 export default function DemoVideo({
   source,
   caption,
@@ -10,8 +16,21 @@ export default function DemoVideo({
   return (
     <figure className="my-3">
       <video
+        ref={playback.attach}
         src={media.video}
         poster={media.poster}
+        onPlay={({ currentTarget: video }) => {
+          // Stop a pending poster request when playback wins the race.
+          if (
+            video.poster &&
+            !video.paused &&
+            !performance.getEntriesByName(video.poster, "resource").length
+          )
+            video.removeAttribute("poster");
+        }}
+        onEmptied={({ currentTarget: video }) => {
+          if (video.paused && !video.poster) video.poster = media.poster;
+        }}
         width={media.width}
         height={media.height}
         controls

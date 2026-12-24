@@ -137,11 +137,7 @@ for (const keepMounted of [false, true]) {
     keepMounted
       ? "switching articles in the mounted viewer ignores a late response"
       : "late results from a closed page cannot replace a newer article",
-    async ({ page, isMobile }) => {
-      test.skip(
-        keepMounted && isMobile,
-        "Mobile article overlay hides the editor links; close/reopen is covered separately.",
-      );
+    async ({ page }) => {
       let release!: () => void;
       const gate = new Promise<void>((resolve) => {
         release = resolve;

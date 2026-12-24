@@ -24,6 +24,8 @@ export interface ProjectMeta {
   slug: string;
   name: string;
   period: string;
+  contribution: string;
+  techGroups: Record<string, string[]>;
   techStack: string[];
   githubUrl?: string;
   icon: ProjectIcon;

@@ -1,0 +1,189 @@
+.writing {
+  margin: 58px 0 80px;
+  display: grid;
+  grid-template-columns: 26% minmax(0, 65%);
+  justify-content: space-between;
+  align-items: start;
+}
+.writing aside {
+  position: sticky;
+  top: 60px;
+}
+.subjectList {
+  display: grid;
+  margin-top: 21px;
+  max-width: 185px;
+}
+.subjectList button {
+  justify-content: space-between;
+  min-height: 40px;
+  color: var(--muted);
+}
+.subjectList button span {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.subjectList button[aria-pressed="true"] {
+  font-weight: 600;
+  color: var(--ink);
+}
+.subjectList button[aria-pressed="true"] span {
+  color: var(--accent);
+}
+.subjectList button:hover {
+  color: var(--accent);
+}
+#readingList section + section {
+  margin-top: 46px;
+}
+#readingList section[hidden] + section {
+  margin-top: 0;
+}
+#readingList h2 {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.5;
+  padding: 1px 0 12px;
+  border-bottom: 1px solid #a6aab3;
+}
+#readingList ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+#readingList li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.postTitle {
+  display: block;
+  min-width: 0;
+  text-wrap: balance;
+  word-break: keep-all;
+  font-size: 15px;
+  line-height: 1.65;
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.postBook {
+  min-height: 40px;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.postBook:before {
+  content: "";
+  width: 5px;
+  height: 15px;
+  background: var(--cover);
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px #0000000a;
+}
+.postBook:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .writing {
+    display: block;
+    margin: 30px 0 50px;
+  }
+  .writing aside {
+    position: static;
+  }
+  .writing h1 {
+    font-size: 20px;
+  }
+  .subjectList {
+    display: flex;
+    gap: 0 18px;
+    flex-wrap: wrap;
+    max-width: none;
+    margin: 12px 0 24px;
+  }
+  .subjectList button {
+    font-size: 13px;
+    gap: 4px;
+    min-height: 36px;
+  }
+  .subjectList button span {
+    font-size: 11px;
+  }
+  .subjectList button[aria-pressed="true"] {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  #readingList h2 {
+    font-size: 17px;
+    padding-bottom: 10px;
+  }
+  #readingList section + section {
+    margin-top: 36px;
+  }
+  #readingList li {
+    gap: 12px;
+    align-items: baseline;
+  }
+  .postTitle {
+    padding: 13px 0;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .postBook {
+    font-size: 12px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .postBook:before {
+    height: 12px;
+    width: 4px;
+  }
+}
+.postTitle svg {
+  vertical-align: -2px;
+  width: 14px;
+  height: 14px;
+  margin-left: 4px;
+  color: var(--muted);
+}
+.postTitle:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.postBook svg {
+  width: 14px;
+  height: 14px;
+}
+.postBook:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (hover: hover) and (min-width: 761px) {
+  .postBook svg {
+    opacity: 0;
+  }
+  .postBook:is(:hover, :focus-visible) svg {
+    opacity: 1;
+  }
+}
+@media (max-width: 760px) {
+  #readingList li {
+    display: block;
+    padding: 12px 0 6px;
+  }
+  .postTitle {
+    padding: 0;
+    text-wrap: pretty;
+  }
+  .postBook {
+    min-height: 35px;
+    font-size: 13px;
+  }
+}

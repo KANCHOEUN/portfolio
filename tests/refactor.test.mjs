@@ -42,6 +42,59 @@ test("project registry resolves only exact page IDs and supplies consistent date
   assert.equal(getProjectPage("related99"), undefined);
   assert.equal(getProjectPage("xintro4"), undefined);
   assert.equal(projects.find(p=>p.slug==="re-verse").period, "2022.10 ~ 2022.11");
-  assert.equal(projects.find(p=>p.slug==="mockly").status, "ongoing");
-  assert.equal(projects.find(p=>p.slug==="pigrest").status, "paused");
+  assert.equal(projects.find(p=>p.slug==="mockly").status, "completed");
+  assert.equal(projects.find(p=>p.slug==="pigrest").status, "completed");
+});
+
+test("archive order, file IDs and personal tech highlights are consistent", () => {
+  const { books, resolveFile } = require("../data/archive/books.ts");
+  const { projects } = require("../data/projects.ts");
+  assert.equal(books.length, projects.length + 1);
+  assert.deepEqual(books.map(b => b.period), books.map(b => b.period).sort());
+  for (const book of books) {
+    const id = new URL(book.href, "http://localhost").searchParams.get("file");
+    assert.equal(resolveFile(id).book, book);
+    assert.ok(book.homeTech.every(tech => book.techStack.includes(tech)));
+  }
+  for (const project of projects) {
+    for (const page of project.pages) {
+      const { book, section } = resolveFile(page.id);
+      assert.equal(book.slug, project.slug);
+      assert.equal(section, page.type);
+    }
+  }
+});
+
+test("archive illustrations, demos and article references resolve", () => {
+  const { books } = require("../data/archive/books.ts");
+  const { content } = require("../data/archive/content.ts");
+  const { topics } = require("../data/archive/topics.ts");
+  const { demoMedia } = require("../data/demo-media.ts");
+  const { imageDimensions } = require("../data/image-dimensions.ts");
+  const { existsSync } = require("node:fs");
+  const posts = new Set(books.flatMap(b => b.relatedPosts.map(p => p.id)));
+  const ids = topics.flatMap(([, ids]) => ids);
+  assert.equal(ids.length, new Set(ids).size);
+  assert.ok(ids.every(id => posts.has(id)));
+  const demos = new Set();
+  for (const book of books) {
+    const { chapters, features, images = [] } = content[book.slug];
+    const diagrams = chapters.flatMap(c => c.sections.map(s => s.image)).filter(Boolean);
+    for (const { src, width, height } of [...images, ...diagrams]) {
+      assert.ok(existsSync("public" + src), src);
+      assert.deepEqual(imageDimensions[src], { width, height }, src);
+    }
+    for (const chapter of chapters) {
+      for (const id of chapter.refs ?? []) {
+        assert.ok(book.relatedPosts.some(p => p.id === id), id);
+      }
+    }
+    for (const { source } of features.flatMap(f => f.demos ?? [])) {
+      const { video, poster } = demoMedia[source];
+      assert.ok(existsSync("public" + video.split("#")[0]), source);
+      assert.ok(existsSync("public" + poster), poster);
+      demos.add(source);
+    }
+  }
+  assert.deepEqual(demos, new Set(Object.keys(demoMedia)));
 });

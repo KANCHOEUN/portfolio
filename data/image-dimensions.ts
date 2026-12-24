@@ -107,6 +107,10 @@ export const imageDimensions: Record<
     width: 3430,
     height: 2287,
   },
+  "/images/posts/re-verse/voice-chat.webp": {
+    width: 960,
+    height: 540,
+  },
   "/images/posts/re-verse/write-and-view-post-at-friend-archive.webp": {
     width: 1280,
     height: 842,
@@ -146,5 +150,21 @@ export const imageDimensions: Record<
   "/images/projects/mockly/mockly-transactional-outbox-diagram.png": {
     width: 5500,
     height: 4620,
+  },
+  "/images/projects/mockly/v1.3/01-interview-setup.png": {
+    width: 1080,
+    height: 2340,
+  },
+  "/images/projects/mockly/v1.3/02-live-session.png": {
+    width: 1080,
+    height: 2340,
+  },
+  "/images/projects/mockly/v1.3/03-interview-detail.png": {
+    width: 1080,
+    height: 2340,
+  },
+  "/images/projects/mockly/v1.3/04-feedback.png": {
+    width: 1080,
+    height: 2340,
   },
 };

@@ -1,0 +1,87 @@
+html:has(.viewer[open]) {
+  overflow: hidden;
+}
+.viewer {
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  width: 94vw;
+  height: 92dvh;
+  max-width: 1440px;
+  max-height: none;
+  overflow: hidden;
+}
+.viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.viewer::backdrop {
+  background: #0a0c0dcc;
+}
+.viewerBar {
+  display: flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.viewerBar button {
+  justify-content: center;
+  min-width: 42px;
+  min-height: 44px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.viewerBar button:disabled {
+  color: #b0b3bb;
+  cursor: default;
+}
+.viewerBar [data-close] {
+  margin-left: auto;
+  font-weight: 600;
+}
+.viewerBar svg {
+  width: 19px;
+  height: 19px;
+}
+.viewer :focus-visible {
+  outline-offset: -3px;
+}
+.canvas {
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
+  cursor: zoom-in;
+}
+.canvas img {
+  margin: auto;
+  flex: none;
+  display: block;
+  max-width: none;
+  max-height: none;
+  pointer-events: none;
+}
+.canvas.magnified {
+  cursor: grab;
+}
+.canvas.magnified:active {
+  cursor: grabbing;
+}
+@media (max-width: 760px), (max-height: 520px) {
+  .viewer {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    margin: 0;
+  }
+  .viewerBar {
+    padding: calc(3px + env(safe-area-inset-top)) 5px 3px;
+    font-size: 13px;
+  }
+  .viewerBar button {
+    padding-inline: 7px;
+  }
+}

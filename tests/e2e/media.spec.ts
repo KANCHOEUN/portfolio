@@ -1,5 +1,33 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { mockExternalContent } from "./helpers";
+
+async function checkPlaybackStart(locator: Locator, start: number) {
+  await locator.scrollIntoViewIfNeeded();
+  const firstFrame = await locator.evaluate(async (element) => {
+    const video = element as HTMLVideoElement;
+    const frame = new Promise<number>((resolve) =>
+      video.requestVideoFrameCallback((_, metadata) =>
+        resolve(metadata.mediaTime),
+      ),
+    );
+    await video.play();
+    const time = await frame;
+    video.pause();
+    return time;
+  });
+  expect(firstFrame).toBeCloseTo(start, 1);
+  if (!start) return;
+  const rewound = await locator.evaluate(async (element) => {
+    const video = element as HTMLVideoElement;
+    const seeked = new Promise<void>((resolve) =>
+      video.addEventListener("seeked", () => resolve(), { once: true }),
+    );
+    video.currentTime = 0;
+    await seeked;
+    return video.currentTime;
+  });
+  expect(rewound).toBe(0);
+}
 
 test.beforeEach(async ({ page }) => {
   await mockExternalContent(page);
@@ -8,10 +36,12 @@ test("image modal closes by Escape/button and returns keyboard focus", async ({
   page,
 }) => {
   await page.goto("/portfolio?file=intro3");
-  const trigger = page.getByRole("button", { name: "overview 이미지 확대" });
+  const trigger = page.getByRole("button", {
+    name: "PARSLEY 화면 이미지 확대",
+  });
   await trigger.click();
   await expect(
-    page.getByRole("dialog", { name: "overview 확대 이미지" }),
+    page.getByRole("dialog", { name: "PARSLEY 화면 확대 이미지" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "확대 이미지 닫기" }),
@@ -29,35 +59,33 @@ test("demo requests no GIF or MP4 body before explicit play; only selected video
 }) => {
   const mediaRequests: string[] = [];
   page.on("request", (request) => {
-    if (/\.(gif|mp4)(?:\?|$)/i.test(request.url()))
+    if (/\.(gif|mp4)$/i.test(new URL(request.url()).pathname))
       mediaRequests.push(new URL(request.url()).pathname);
   });
   await page.goto("/portfolio?file=intro3");
   await page
     .getByRole("button", {
-      name: "실시간 화상 채팅 및 화면 동시 공유 가능",
+      name: "화상 스터디와 화면 공유",
       exact: true,
     })
     .click();
   await page
     .getByRole("button", {
-      name: "허브 키우기 및 도감 채우기 등과 같은 게임적인 요소",
+      name: "허브 키우기와 도감 채우기",
       exact: true,
     })
     .click();
   const videos = page.locator("video");
-  await expect(videos).toHaveCount(4);
+  await expect(videos).toHaveCount(2);
   await expect
     .poll(() =>
       videos.evaluateAll((elements) =>
         elements.map((element) => (element as HTMLVideoElement).readyState),
       ),
     )
-    .toEqual([0, 0, 0, 0]);
+    .toEqual([0, 0]);
   expect(mediaRequests).toEqual([]);
-  await videos.first().evaluate(async (element) => {
-    await (element as HTMLVideoElement).play();
-  });
+  await checkPlaybackStart(videos.first(), 1.4);
   await expect
     .poll(() =>
       videos
@@ -77,29 +105,24 @@ test("demo requests no GIF or MP4 body before explicit play; only selected video
     )
     .toBe(0);
 });
-test("every RE-VERSE demo remains unloaded when feature sections expand", async ({
+test("RE-VERSE demos load only on play and preserve the full timeline", async ({
   page,
 }) => {
   const requests: string[] = [];
   page.on("request", (request) => {
-    if (/\.(gif|mp4)(?:\?|$)/i.test(request.url()))
+    if (/\.(gif|mp4)$/i.test(new URL(request.url()).pathname))
       requests.push(new URL(request.url()).pathname);
   });
   await page.goto("/portfolio?file=intro2");
-  for (const title of [
-    "React Quill 텍스트 에디터를 활용하여 추억들을 다이어리처럼 작성 및 관리",
-    "추억 저장소인 아카이브 별로 추억을 공유하고 싶은 친구들끼리 공유",
-    "Three.js 기반 3D 공간에서 WebRTC로 P2P 연결을 통해 친구들과 함께 텍스트와 음성 채팅으로 상호 작용 가능",
-    "그 외 다양한 인터랙션 요소들",
-  ])
-    await page.getByRole("button", { name: title, exact: true }).click();
+  await page.locator(".featureList [data-all]").click();
   const videos = page.locator("video");
-  await expect(videos).toHaveCount(9);
+  await expect(videos).toHaveCount(4);
   expect(
     await videos.evaluateAll((elements) =>
       elements.every((element) => {
         const video = element as HTMLVideoElement;
         return (
+          video.poster.endsWith(".webp") &&
           video.preload === "none" &&
           !video.autoplay &&
           video.paused &&
@@ -109,4 +132,81 @@ test("every RE-VERSE demo remains unloaded when feature sections expand", async 
     ),
   ).toBe(true);
   expect(requests).toEqual([]);
+  const tabs = page.getByRole("tab");
+  await expect(tabs).toHaveCount(9);
+  for (const tab of await tabs.all()) {
+    await tab.click();
+    const locator = page.locator(
+      "#" + (await tab.getAttribute("aria-controls")) + " video",
+    );
+    await expect(locator).toBeVisible();
+    const url = new URL(
+      await locator.evaluate((node) => (node as HTMLVideoElement).src),
+    );
+    const start = Number(url.hash.slice(3));
+    if (/voice|select-character|음성/.test(decodeURI(url.pathname))) {
+      expect(start).toBe(0);
+    } else {
+      expect(start).toBeGreaterThan(0);
+    }
+    await checkPlaybackStart(locator, start);
+  }
+});
+
+test("switching demos cancels the previous transfer and keeps its position", async ({
+  page,
+}) => {
+  await page.goto("/portfolio?file=intro2");
+  const section = page.getByRole("button", {
+    name: /사진과 글로 추억 기록하기/,
+  });
+  await section.click();
+  const first = page.locator("#demo-0-0-panel video");
+  const second = page.locator("#demo-0-1-panel video");
+  await first.scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+
+  // Keep the first transfer open long enough to observe real cancellation.
+  const network = await page.context().newCDPSession(page);
+  await network.send("Network.enable");
+  await network.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 100,
+    downloadThroughput: 200_000,
+    uploadThroughput: 200_000,
+  });
+  const firstRequest = page.waitForEvent("request", (request) =>
+    request.url().includes("write-post-at-my-archive.mp4"),
+  );
+  await first.evaluate(async (node) => {
+    const video = node as HTMLVideoElement;
+    await video.play();
+    await new Promise<void>((resolve) =>
+      video.addEventListener("timeupdate", () => resolve(), { once: true }),
+    );
+    video.pause();
+  });
+  const pausedAt = await first.evaluate(
+    (node) => (node as HTMLVideoElement).currentTime,
+  );
+  expect(pausedAt).toBeGreaterThan(0.4);
+  const request = await firstRequest;
+  await page.getByRole("tab", { name: "추억 조회" }).click();
+  await second.evaluate((node) => (node as HTMLVideoElement).play());
+  await expect
+    .poll(() => request.failure()?.errorText)
+    .toContain("ERR_ABORTED");
+  await expect(first).toHaveCount(0);
+  await page.getByRole("tab", { name: "추억 작성" }).click();
+
+  await first.scrollIntoViewIfNeeded();
+  const resumedAt = await first.evaluate(async (node) => {
+    const video = node as HTMLVideoElement;
+    await video.play();
+    return video.currentTime;
+  });
+  expect(Math.abs(resumedAt - pausedAt)).toBeLessThan(0.1);
+  await expect(second).toHaveCount(0);
+  await section.click();
+  await expect(page.locator("video")).toHaveCount(0);
 });

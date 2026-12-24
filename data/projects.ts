@@ -1,15 +1,31 @@
 import type { ProjectMeta } from "./types";
 
+function technologies(techGroups: ProjectMeta["techGroups"]) {
+  return { techGroups, techStack: Object.values(techGroups).flat() };
+}
+
 export const projects: ProjectMeta[] = [
   {
     id: "project5",
     status: "ongoing",
-    summary: "GitHub 기반 팀 문서 협업 도구",
-    role: "데스크톱 앱 및 MCP 서버 개발",
+    summary: "업무의 인지적 부하를 줄이는 GitHub 기반 협업 플랫폼",
+    role: "풀스택",
     slug: "okhub",
     name: "OkHub",
-    period: "2026.07 ~ 현재 진행 중",
-    techStack: ["Tauri 2", "Rust", "React", "TypeScript", "GitHub API", "MCP"],
+    period: "2026.09 ~ 현재 진행 중",
+    contribution: "MCP 작업 규칙 검증과 Git 기반 문서 검토 절차 설계",
+    ...technologies({
+      데스크톱: ["Rust", "Tauri", "SQLite"],
+      화면: ["TypeScript", "React", "TanStack Query", "Tailwind CSS"],
+      연동: ["Git/GitHub", "GraphQL", "MCP", "YAML", "WebSocket"],
+      인프라: [
+        "Cloudflare Workers",
+        "D1",
+        "R2",
+        "Durable Objects",
+        "GitHub Actions",
+      ],
+    }),
     icon: "hub",
     pages: [
       { id: "intro5", name: "소개", type: "intro" },
@@ -19,21 +35,21 @@ export const projects: ProjectMeta[] = [
   },
   {
     id: "project4",
-    status: "ongoing",
+    status: "completed",
     summary: "AI 기반 모의 면접 플랫폼",
     role: "백엔드 개발자",
     slug: "mockly",
     name: "Mockly",
-    period: "2025.11 ~ 현재 진행 중",
-    techStack: [
-      "Spring AI",
-      "Spring Boot",
-      "PostgreSQL",
-      "Redis",
-      "OpenAI",
-      "Docker/Docker Compose",
-      "Github Actions",
-    ],
+    period: "2025.11 ~ 2026.08",
+    contribution: "구독 결제 정합성 관리와 비동기 피드백 생성 시 트랜잭션 분리",
+    ...technologies({
+      서버: ["Java", "Spring Boot", "JPA", "Spring Security", "JWT"],
+      데이터: ["PostgreSQL", "Redis"],
+      연동: ["Spring AI", "OpenAI", "SSE", "Google OAuth"],
+      모바일: ["React Native", "Expo", "TypeScript"],
+      배포: ["Amazon Lightsail", "Docker", "Docker Compose", "GitHub Actions"],
+      "검증·운영": ["Spring REST Docs", "k6", "Prometheus", "Grafana"],
+    }),
     githubUrl: "https://github.com/Mockly-Company/mockly-server",
     icon: "bot",
     pages: [
@@ -72,13 +88,25 @@ export const projects: ProjectMeta[] = [
   },
   {
     id: "project1",
-    status: "paused",
+    status: "completed",
     summary: "이미지 기반 SNS 플랫폼",
     role: "백엔드 개발자",
     slug: "pigrest",
     name: "Pigrest",
-    period: "2025.05 ~ 잠정 중단",
-    techStack: ["Spring Boot", "JPA", "MySQL", "Github Actions", "Amazon S3"],
+    period: "2025.04 ~ 2025.08",
+    contribution: "Redis 기반 초안 자동 저장과 동시성 제어",
+    ...technologies({
+      서버: ["Java", "Spring Boot", "JPA", "Spring Security", "JWT"],
+      데이터: ["MySQL", "Redis", "Amazon S3"],
+      "API 문서": ["Spring REST Docs", "OpenAPI", "Swagger UI"],
+      배포: [
+        "Docker",
+        "Docker Compose",
+        "GitHub Actions",
+        "Amazon ECR",
+        "Amazon EC2",
+      ],
+    }),
     githubUrl: "https://github.com/The-Greatest-Piggy/pigrest-server",
     icon: "pig",
     pages: [
@@ -141,15 +169,29 @@ export const projects: ProjectMeta[] = [
     slug: "re-verse",
     name: "RE-VERSE",
     period: "2022.10 ~ 2022.11",
-    techStack: [
-      "Spring Boot",
-      "JPA",
-      "QueryDSL",
-      "MySQL",
-      "Amazon EKS",
-      "GitLab CI",
-      "Argo CD",
-    ],
+    contribution: "포토북·아카이브 API 개발과 Amazon EKS 배포 환경 구축 참여",
+    ...technologies({
+      서버: [
+        "Java",
+        "Spring Boot",
+        "JPA",
+        "QueryDSL",
+        "Spring Security",
+        "JWT",
+        "WebSocket",
+      ],
+      데이터: ["MySQL", "Redis", "Elasticsearch", "Amazon S3"],
+      화면: ["JavaScript", "React", "Redux Toolkit", "Three.js", "WebRTC"],
+      인프라: [
+        "Docker",
+        "Kubernetes",
+        "Amazon EC2",
+        "Amazon EKS",
+        "Amazon ECR",
+        "GitLab CI",
+        "Argo CD",
+      ],
+    }),
     githubUrl: "https://github.com/KANCHOEUN/re-verse",
     icon: "fish",
     pages: [
@@ -202,16 +244,21 @@ export const projects: ProjectMeta[] = [
     slug: "parsley",
     name: "PARSLEY",
     period: "2022.07 ~ 2022.08",
-    techStack: [
-      "Spring Boot",
-      "JPA",
-      "MySQL",
-      "Amazon EC2",
-      "Amazon S3",
-      "Docker/Docker Compose",
-      "Redis",
-      "Nginx",
-    ],
+    contribution: "스터디룸 API와 Redis 기반 실시간 랭킹 구현",
+    ...technologies({
+      서버: [
+        "Java",
+        "Spring Boot",
+        "JPA",
+        "QueryDSL",
+        "Spring Security",
+        "JWT",
+      ],
+      데이터: ["MySQL", "Redis", "Amazon S3"],
+      화면: ["JavaScript", "React", "Redux Toolkit", "Three.js"],
+      "화상 통신": ["WebRTC", "OpenVidu"],
+      인프라: ["Docker", "Docker Compose", "Amazon EC2", "Nginx"],
+    }),
     githubUrl: "https://github.com/KANCHOEUN/parsley",
     icon: "leaf",
     pages: [

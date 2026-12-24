@@ -1,6 +1,8 @@
 # HYEEUN 포트폴리오
 
-Next.js App Router와 React로 만든 한국어 개발자 포트폴리오입니다. 편집기 탭과 프로젝트 탐색 UI를 제공합니다.
+Next.js App Router와 React로 만든 한국어 포트폴리오입니다. 홈과 `/about/`에는 프로젝트를 책으로 표시합니다. 스크롤, 방향키, 책등으로 이동합니다. `/resume/`은 이력서, `/writing/`은 주제별 기술 글입니다.
+
+기존 운영 버전은 Git 태그 `v1.0.0`에 보관합니다. 기존 편집기를 별도로 실행하려면 `git worktree add --detach ../portfolio-v1 v1.0.0`으로 작업 폴더를 만든 뒤 그 폴더에서 `npm ci`와 `npm run dev -- --port 3001`을 실행합니다. 운영 전환이나 배포는 이 과정에 포함되지 않습니다.
 
 ## 실행과 검증
 
@@ -23,17 +25,20 @@ npm start
 ## 프로젝트 추가
 
 1. `data/projects.ts`에 메타데이터와 고유 페이지 ID를 등록합니다. 기존 `intro1` 등의 ID는 공유 링크 호환성을 위해 유지합니다.
-2. `components/project-content/<slug>/`에 소개·설계 콘텐츠를 작성하고 `components/project-content/index.ts`의 slug별 매핑에 등록합니다.
-3. 관련 글은 프로젝트의 `relatedPosts`에 추가합니다. 콘텐츠 내부에서 글을 열 때는 `useOpenArticle()`에 글 ID를 전달합니다.
-4. 이미지 추가 후 `npm run assets:metadata`로 실제 이미지 크기를 갱신합니다. 함수형 UI와 스타일만 변경한 경우에는 생성할 필요가 없습니다.
+2. `data/archive/shelf.ts`에 연도순으로 표지 정보와 홈 문구, 직접 사용한 기술을 추가합니다. SVG 표지는 `components/archive/covers.tsx`에 등록합니다.
+3. `data/archive/<slug>.ts`에 소개, 역할, 주요 기능, 설계를 작성하고 `data/archive/content.ts`에서 연결합니다. OkHub 본문은 `data/okhub.ts`에 있습니다.
+4. `data/projects.ts`의 `relatedPosts`에 글을 추가하고 설계의 `refs`와 `data/archive/topics.ts`에 글 ID를 연결합니다.
+5. 이미지 추가 후 `npm run assets:metadata`로 실제 크기를 확인하고 본문의 이미지 크기를 지정합니다. 영상은 `data/demo-media.ts`에서 등록합니다.
 
-사이드바와 이력서 프로젝트 목록은 동일한 메타데이터를 사용합니다. 상태는 `ongoing`, `paused`, `completed`입니다. 프로필 소개 문구는 `data/profile.ts`에서 관리합니다.
+기존 `/portfolio/?file=…` 주소를 유지합니다. `intro`는 상세, `diagram`은 시스템 설계, `related`는 글 목록과 뷰어를 엽니다. FOCUS의 경력 상세는 `file=focus`를 사용합니다.
 
 ## 미디어와 테마
 
 데모는 H.264 MP4와 WebP 포스터를 사용합니다. 영상은 자동 재생하지 않으며 `preload="none"`으로 재생 전 다운로드를 제한합니다. 새 데모도 최대 너비 1280px·최대 15fps·CRF 28을 시작점으로 인코딩하고 글자 가독성·길이를 확인합니다. 원본과 변환 결과 비교는 `docs/media-optimization.json`에 있습니다.
 
-로컬 정적 이미지는 Next Image로 최적화하고 확대 시에는 원본을 표시합니다. 외부 블로그 이미지는 원래 URL을 사용합니다. 테마는 `next-themes`와 `app/globals.css`의 의미별 CSS 변수로 관리합니다.
+MP4는 `-movflags +faststart`로 재생 정보를 파일 앞에 둡니다. 녹화 초반에 대기 시간이 있으면 `data/demo-media.ts`의 영상 URL에 `#t=1.4`처럼 시작 시간을 초 단위로 지정합니다. 재생 버튼을 누르면 지정한 지점에서 시작하며 처음까지 되감을 수 있습니다.
+
+로컬 정적 이미지는 Next Image로 최적화하고 확대 시에는 원본을 표시합니다. 서재 화면은 `app/styles/`에서 관리하며 흰 배경과 로컬 Pretendard를 사용합니다. 글 목록의 Notion 뷰어만 별도로 읽기 테마를 전환할 수 있습니다.
 
 ## Notion과 외부 글
 
